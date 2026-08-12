@@ -364,7 +364,6 @@
 .parallelGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  grid-auto-flow: dense;
   gap: 18px;
   margin-top: 24px;
 }
@@ -372,10 +371,6 @@
 .parallelCard {
   display: flex;
   flex-direction: column;
-}
-
-.parallelCardFeatured {
-  grid-column: span 2;
 }
 
 .parallelFrame {
@@ -405,30 +400,6 @@
   transform: scale(1.02);
 }
 
-.parallelCardFeatured .parallelFrame {
-  border-style: solid;
-  border-width: 3px;
-  border-color: #0d0d0c;
-  background: rgba(245, 230, 168, 0.14);
-}
-
-.parallelFeaturedTag {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #0d0d0c;
-  background: #f5e6a8;
-  border: 1px solid #0d0d0c;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
 .parallelCaption {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -436,11 +407,6 @@
   color: rgba(13, 13, 12, 0.55);
   margin-top: 8px;
   line-height: 1.5;
-}
-.parallelCardFeatured .parallelCaption {
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(13, 13, 12, 0.75);
 }
 
 .shotLabel {
@@ -722,9 +688,6 @@
   }
   .parallelGrid {
     grid-template-columns: 1fr;
-  }
-  .parallelCardFeatured {
-    grid-column: span 1;
   }
   .flowStep {
     grid-template-columns: 28px 1fr;
