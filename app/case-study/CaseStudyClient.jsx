@@ -35,6 +35,82 @@ const heroItem = {
   },
 };
 
+// each new "parallel universes" catch goes here — filename in
+// public/screenshots/, a real alt description, and a one-line caption
+// naming what's actually rhyming. grid picks up new entries automatically.
+const PARALLEL_UNIVERSES = [
+  {
+    src: "/screenshots/origin-parallel-universes.png",
+    alt: "a screenshot pairing a daily-art widget showing Monet's Summer, 1874, with a pinterest-style saved grid of obsolete tech and instrument objects — circuit boards, a spaceball input device, sculptural panel devices",
+    width: 990,
+    height: 1770,
+    caption: "monet's summer, 1874 × a saved grid of worn instrument objects",
+  },
+  {
+    src: "/screenshots/parallel-01-plum-blossoms-aibo.jpg",
+    alt: "a screenshot pairing Jin Nong's ink painting Plum Blossoms, 1757, with a pink Sony AIBO Pal memory stick captioned 'pov: when your widgets match your vibe'",
+    width: 1170,
+    height: 2104,
+    caption: "jin nong's plum blossoms, 1757 × a pink sony aibo memory stick",
+  },
+  {
+    src: "/screenshots/parallel-02-virgin-robot.jpg",
+    alt: "a screenshot pairing Leonardo da Vinci's sepia drawing The Head of the Virgin in Three-Quarter View with a bejeweled pink and white toy robot figure",
+    width: 1170,
+    height: 2153,
+    caption:
+      "da vinci's head of the virgin, 1510–13 × a bejeweled pink robot figure",
+  },
+  {
+    src: "/screenshots/parallel-03-iris-paper-circuit.jpg",
+    alt: "a screenshot pairing Maria Oakey Dewing's painting Iris at Dawn, 1899, with a hand holding a paper flower craft whose center lights up red like a soft circuit",
+    width: 1170,
+    height: 2125,
+    caption:
+      "maria oakey dewing's iris at dawn, 1899 × a paper flower circuit lighting up in a hand",
+  },
+  {
+    src: "/screenshots/parallel-04-daubigny-scanner.jpg",
+    alt: "a screenshot pairing Vincent van Gogh's painting Daubigny's Garden, 1890, with a rendering of a pale green sci-fi medical scanner pod",
+    width: 1170,
+    height: 2133,
+    caption:
+      "van gogh's daubigny's garden, 1890 × a pale green sci-fi scanner pod",
+  },
+  {
+    src: "/screenshots/parallel-05-olly-dolly-speaker.jpg",
+    alt: "a screenshot pairing László Moholy-Nagy's Bauhaus photomontage Olly and Dolly Sisters, 1925, with a small speaker wired to an exposed circuit board mounted on a white panel",
+    width: 1170,
+    height: 2135,
+    caption:
+      "moholy-nagy's olly and dolly sisters, 1925 × a speaker and circuit sculpture on a white panel",
+  },
+  {
+    src: "/screenshots/parallel-06-spring-compact.jpg",
+    alt: "a screenshot pairing Henri Martin's pointillist painting Spring, 1903, with a pastel compact-shaped e-reader held open in a hand, displaying text",
+    width: 1160,
+    height: 2127,
+    caption:
+      "henri martin's spring, 1903 × a pastel compact e-reader held open",
+  },
+  {
+    src: "/screenshots/parallel-07-mirror-venus-tamagotchi.jpg",
+    alt: "a screenshot pairing Edward Burne-Jones's painting The Mirror of Venus, 1877, with a pixel-art virtual pet game room featuring mirrors, potted flowers, and a small green creature",
+    width: 1162,
+    height: 2125,
+    caption:
+      "burne-jones's the mirror of venus, 1877 × a pixel-art pet room with mirrors and flowers",
+  },
+  {
+    src: "/screenshots/parallel-08-street-night-backplane.jpg",
+    alt: "a screenshot pairing Edward Okuń's tapestry-like painting Street at Night, c. 1900, with a densely wired circuit backplane photographed from above",
+    width: 1170,
+    height: 2145,
+    caption:
+      "edward okuń's street at night, c. 1900 × a densely wired circuit backplane",
+  },
+];
+
 export default function CaseStudyClient() {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, {
@@ -198,6 +274,89 @@ export default function CaseStudyClient() {
       <div className={styles.body}>
         <motion.section
           className={styles.section}
+          style={{ borderTopColor: "#f0bfd0" }}
+          {...reveal}
+        >
+          <div
+            className={styles.sectionNumber}
+            style={{ background: "#f0bfd0" }}
+          >
+            01 — where this actually started
+          </div>
+          <h2 className={styles.sectionTitle}>
+            moodboards, before there was a product
+          </h2>
+          <p className={styles.prose}>
+            cache didn't start as a product idea. it started as a habit i
+            already had — i've been making moodboards since i was a kid, long
+            before i had a name for what that was. project planning, visual
+            intelligence, brainstorming, mapping out a feeling before i can
+            explain it in words — it's always run through images first. that's
+            not backstory for the case study. it's the actual point of origin.
+          </p>
+          <p className={styles.prose}>
+            the clearest version of that habit today lives on my phone, not in
+            any design tool. i keep two widgets on my homescreen —{" "}
+            <b>a daily art widget</b> and <b>pinterest</b> — and every so often
+            they land on the same feeling without knowing about each other. when
+            that happens i screenshot it. i've been calling that{" "}
+            <b>parallel universes</b>: two feeds that share no data, no
+            algorithm, no curator in common, occasionally agreeing anyway.
+          </p>
+          <div className={styles.callout}>
+            <div className={styles.calloutLabel}>parallel universes</div>
+            <p className={styles.prose}>
+              not a curated pairing — an accidental one. the daily art widget
+              doesn't know what's on my pinterest boards, pinterest doesn't know
+              what painting loaded that morning. when the two rhyme anyway —
+              same palette, same shape logic, same mood coming from two
+              completely unrelated places — that's the moment worth keeping.
+              it's evidence that the thing i'm drawn to is a real pattern, not a
+              mood i talked myself into.
+            </p>
+          </div>
+          <div className={styles.parallelGrid}>
+            {PARALLEL_UNIVERSES.map((shot, i) => (
+              <div key={i} className={styles.parallelCard}>
+                <div className={styles.parallelFrame}>
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                  />
+                </div>
+                <div className={styles.parallelCaption}>{shot.caption}</div>
+              </div>
+            ))}
+          </div>
+          <p className={styles.prose}>
+            look at the first pairing above and the correlation isn't subtle:
+            monet's <i>summer</i> — soft yellow field, muted sky, a figure
+            half-sunk into the grass — sitting right next to a saved grid of a
+            bare circuit board, a spaceball input device, sculptural instrument
+            panels, a green synth-looking control box, a "prototype" object shot
+            on cracked concrete. different centuries, different mediums, same
+            instinct underneath: worn, warm, slightly obsolete things, shot
+            plainly, without irony. that instinct is exactly what electrocute
+            lab is built on, and cache is the tool i built to actually act on it
+            fast.
+          </p>
+          <p className={styles.prose}>
+            this is also, honestly, the gap in cache today. the paste-first
+            workflow is built for the moment i'm actively assembling something —
+            pulling references onto one patch, on purpose. the{" "}
+            <b>parallel universes</b> habit is the opposite motion: passive,
+            noticed in the moment, on a phone, with no board open at all. right
+            now that half still lives in screenshots and text threads — the grid
+            above is a running collection, not a one-off, and it'll keep growing
+            as new ones get caught. more on what closing that gap could look
+            like in the roadmap below.
+          </p>
+        </motion.section>
+
+        <motion.section
+          className={styles.section}
           style={{ borderTopColor: "#c9bce0" }}
           {...reveal}
         >
@@ -205,7 +364,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#c9bce0" }}
           >
-            01 — the idea, and the why
+            02 — the idea, and the why
           </div>
           <h2 className={styles.sectionTitle}>
             moodboards aren't the killer feature
@@ -258,7 +417,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#f5e6a8" }}
           >
-            02 — how it actually works
+            03 — how it actually works
           </div>
           <h2 className={styles.sectionTitle}>the happy path</h2>
           <p className={styles.prose}>
@@ -348,7 +507,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#f0bfd0" }}
           >
-            03 — the landscape
+            04 — the landscape
           </div>
           <h2 className={styles.sectionTitle}>where it sits</h2>
           <p className={styles.prose}>
@@ -412,7 +571,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#c9bce0" }}
           >
-            04 — naming as a decision, not an afterthought
+            05 — naming as a decision, not an afterthought
           </div>
           <h2 className={styles.sectionTitle}>patches, stashes, cached</h2>
           <p className={styles.prose}>
@@ -475,7 +634,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#f5e6a8" }}
           >
-            05 — visual direction
+            06 — visual direction
           </div>
           <h2 className={styles.sectionTitle}>three passes to get here</h2>
           <p className={styles.prose}>
@@ -731,7 +890,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#f0bfd0" }}
           >
-            06 — four bugs worth naming
+            07 — four bugs worth naming
           </div>
           <h2 className={styles.sectionTitle}>what actually broke, and why</h2>
           <p className={styles.prose}>
@@ -896,7 +1055,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#c9bce0" }}
           >
-            07 — stack
+            08 — stack
           </div>
           <h2 className={styles.sectionTitle}>what's built, what's roadmap</h2>
           <div className={styles.stackList}>
@@ -965,7 +1124,7 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#f5e6a8" }}
           >
-            08 — edge cases and what's next
+            09 — edge cases and what's next
           </div>
           <h2 className={styles.sectionTitle}>the honest roadmap</h2>
           <p className={styles.prose}>
@@ -984,6 +1143,25 @@ export default function CaseStudyClient() {
             sharing off the url hash and onto real storage once boards start
             carrying real files.
           </p>
+          <div className={styles.callout}>
+            <div className={styles.calloutLabel}>
+              mobile — capturing parallel universes
+            </div>
+            <p className={styles.prose}>
+              the desktop app is built for the moment you're actively assembling
+              a patch. it's not built for the moment described in section 01 —
+              spotting a rhyme between two things you weren't even looking for a
+              rhyme between, on your phone, with no board open. that's a
+              different interaction shape entirely: not "open cache, paste,
+              arrange," but "screenshot two things, drop them next to each
+              other, done" — closer to a share-sheet target than a full editor.
+              no layout decisions, no styling panel, just two (or three) images
+              landing side by side the instant you catch the correlation, so
+              it's saved before the feeling passes. the patches it produces
+              would be small and fast on purpose — the point is capturing the
+              instinct, not composing a board.
+            </p>
+          </div>
         </motion.section>
       </div>
 
