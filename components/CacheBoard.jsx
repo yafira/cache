@@ -229,6 +229,7 @@ let idCounter = 1;
 const newId = () => `el-${idCounter++}`;
 
 const URL_PATTERN = /^https?:\/\/[^\s]+$/i;
+const IMAGE_URL_PATTERN = /\.(jpe?g|png|gif|webp|avif|svg)(\?.*)?$/i;
 
 function escapeHtml(str) {
   return String(str ?? "").replace(
@@ -703,6 +704,34 @@ export default function CacheBoard() {
       });
   };
 
+  // image links: pull the picture through /api/image so it lands as a real
+  // image (stored as a data url like any other); falls back to a link card
+  const addImageFromUrl = (rawUrl) => {
+    const url = rawUrl.trim();
+    fetch(`/api/image?url=${encodeURIComponent(url)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("not an image");
+        return res.blob();
+      })
+      .then((blob) => {
+        const name = url.split("/").pop()?.split("?")[0] || "image";
+        handleFiles([new File([blob], name, { type: blob.type })]);
+      })
+      .catch(() => addLink(url));
+  };
+
+  // a pasted url: images become images, everything else a link card
+  const addUrl = (url) => {
+    let path = url;
+    try {
+      path = new URL(url).pathname;
+    } catch {
+      // keep the raw url
+    }
+    if (IMAGE_URL_PATTERN.test(path)) addImageFromUrl(url);
+    else addLink(url);
+  };
+
   // files: PDFs and other documents, stored inline as a data URL (same
   // no-backend approach as images)
   const handleFileUpload = (file) => {
@@ -932,8 +961,10 @@ export default function CacheBoard() {
       if (!handledImage) {
         const trimmed = text?.trim();
         if (trimmed) {
-          if (URL_PATTERN.test(trimmed)) {
-            addLink(trimmed);
+          const lines = trimmed.split(/\s+/).filter(Boolean);
+          if (lines.every((l) => URL_PATTERN.test(l))) {
+            // one or many urls (one per line) each get their own item
+            lines.forEach(addUrl);
           } else {
             const { dx, dy } = nextOffset();
             addElement({
