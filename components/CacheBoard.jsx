@@ -708,11 +708,17 @@ export default function CacheBoard() {
   // image (stored as a data url like any other); falls back to a link card
   const addImageFromUrl = (rawUrl) => {
     const url = rawUrl.trim();
+    const asImage = (res) => {
+      if (!res.ok) throw new Error("not an image");
+      return res.blob().then((blob) => {
+        if (!blob.type.startsWith("image/")) throw new Error("not an image");
+        return blob;
+      });
+    };
     fetch(`/api/image?url=${encodeURIComponent(url)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("not an image");
-        return res.blob();
-      })
+      .then(asImage)
+      // some hosts (flickr) turn away the server but allow the browser
+      .catch(() => fetch(url, { mode: "cors" }).then(asImage))
       .then((blob) => {
         const name = url.split("/").pop()?.split("?")[0] || "image";
         handleFiles([new File([blob], name, { type: blob.type })]);
