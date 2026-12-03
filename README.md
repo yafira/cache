@@ -19,8 +19,7 @@ A moodboard tool where you paste, drag, and style inspiration like you actually 
 ![empty patch, mid-paste](public/screenshots/01-paste.png)
 ![link and file cards](public/screenshots/02-link-file-cards.gif)
 ![full patch at real size](public/screenshots/03-full-patch.png)
-![pasting a list of image links at once](public/screenshots/06-paste-many-links.gif)
-![arranging the patch as a grid, masonry, scatter, and by color](public/screenshots/07-arrange.gif)
+![pasting a list of image links at once, then arranging them as a grid, masonry, scatter, and by color](public/screenshots/07-arrange.gif)
 
 ## what it does
 
