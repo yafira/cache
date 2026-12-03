@@ -60,9 +60,9 @@ then open http://localhost:3000
   concept, visual direction, real bugs)
 - `app/api/unfurl/route.js` — server-side link unfurling (og:title/og:image extraction)
 - `app/api/image/route.js` — server-side image fetch, so pasted image links land as real images
-- `components/CacheBoard.jsx` — the whole tool: paste-to-add, drag, resize, per-piece styling (fill,
-  font, corner radius, rotation, opacity, layer order), canvas background (color/pattern/image), PNG/
-  PDF/HTML export, and a shareable link
+- `components/CacheBoard.jsx` — the whole tool: paste-to-add, drag, resize, rotate, per-piece styling
+  (fill, font, corner radius, rotation, opacity, layer order), arrange (grid/masonry/scatter/by color),
+  canvas background (color/pattern/image), PNG/PDF/HTML export, and a shareable link
 - `components/CacheBoard.module.css` — all the styling, as plain CSS Modules (no Tailwind)
 - `components/ColorPicker.jsx` — the custom in-app color picker (saturation/hue popover), replacing
   the browser's native color dialog

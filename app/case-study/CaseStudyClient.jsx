@@ -452,7 +452,9 @@ export default function CaseStudyClient() {
                   custom in-app picker instead of the browser's native color
                   dialog; text pieces get a font picker (six presets plus your
                   own uploaded font file); every piece gets corner radius,
-                  rotation, opacity, and layer order.
+                  rotation, opacity, and layer order. Rotation also works right
+                  on the patch, the way it does in Figma: grab just outside any
+                  corner and turn, with shift snapping to 15°.
                 </p>
               </div>
             </div>
@@ -486,6 +488,22 @@ export default function CaseStudyClient() {
 
             <div className={styles.flowStep}>
               <div className={styles.flowStepNum}>04</div>
+              <div>
+                <div className={styles.flowStepTitle}>Tidy the pile</div>
+                <p className={styles.prose}>
+                  Paste 32 links at once and they land in a heap. Arrange lays
+                  out the whole patch in one click: a grid, Pinterest-style
+                  masonry columns, a loose scatter like photos tossed on a
+                  table, or sorted by color into a gradient. No AI, just layout
+                  math. Color comes from shrinking each image to 16×16 pixels
+                  and averaging them. Every piece keeps its shape, and one undo
+                  puts the heap back.
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.flowStep}>
+              <div className={styles.flowStepNum}>05</div>
               <div>
                 <div className={styles.flowStepTitle}>Undo, delete, done</div>
                 <p className={styles.prose}>
