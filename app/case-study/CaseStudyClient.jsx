@@ -446,7 +446,8 @@ export default function CaseStudyClient() {
                 <div className={styles.flowStepTitle}>Arrange and style it</div>
                 <p className={styles.prose}>
                   Drag to move, drag the corner dot to resize, double-click text
-                  to edit. Select a piece and a style panel floats in — it isn't
+                  to edit. Shift-click or drag a box across the patch to pick up
+                  a group and move it as one. Select a piece and a style panel floats in — it isn't
                   a permanent sidebar, so the patch keeps the full page to
                   itself until something's actually selected. Fill color uses a
                   custom in-app picker instead of the browser's native color
@@ -499,6 +500,16 @@ export default function CaseStudyClient() {
                   and averaging them. Every piece keeps its shape, and one undo
                   puts the heap back.
                 </p>
+                <div className={styles.shotFrame}>
+                  <div className={styles.shotLabel}>
+                    <Image
+                      src="/screenshots/07-arrange.gif"
+                      alt="screenshot: a pile of pasted images arranged as a grid, masonry columns, a scatter, and sorted by color"
+                      width={900}
+                      height={621}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 

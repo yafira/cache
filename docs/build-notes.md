@@ -28,6 +28,17 @@ extra config.
 
 ## changes, fixes, and known limits
 
+- **pick any group of pieces, not just everything.** Select-all (cmd/ctrl+a) used to be the only way to
+  grab more than one piece. Now shift-click or cmd/ctrl-click adds a piece to the group or takes it back
+  out, and dragging on an empty part of the patch draws a dashed box that picks every piece it touches
+  (hold shift to add to what's already picked). A picked group drags as one, and delete, cmd/ctrl+c and
+  cmd/ctrl+x work on just that group. The readout in the corner counts what's picked. Under the hood
+  select-all and a hand-picked group share one list of ids, so every group action works the same for
+  both. The box only starts from a mouse, so dragging on a phone still pans the patch. The style panel
+  still edits one piece at a time.
+
+![arranging the patch as a grid, masonry, scatter, and by color](../public/screenshots/07-arrange.gif)
+
 - **arrange the patch in one click, no ai.** Pasting 32 links at once lands them in a pile, so the
   toolbar's arrange button now tidies every piece on the patch into one of four layouts, as a single
   undo step. Everything keeps its own aspect ratio and stays inside the patch with a 40px margin.

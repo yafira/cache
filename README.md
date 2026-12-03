@@ -20,6 +20,7 @@ A moodboard tool where you paste, drag, and style inspiration like you actually 
 ![link and file cards](public/screenshots/02-link-file-cards.gif)
 ![full patch at real size](public/screenshots/03-full-patch.png)
 ![pasting a list of image links at once](public/screenshots/06-paste-many-links.gif)
+![arranging the patch as a grid, masonry, scatter, and by color](public/screenshots/07-arrange.gif)
 
 ## what it does
 
@@ -31,7 +32,7 @@ A moodboard tool where you paste, drag, and style inspiration like you actually 
 - background removal on images, right in the browser
 - canvas background as a color, pattern, or image
 - arrange the whole patch in one click: grid, masonry, scatter, or by color (plain layout math, no ai)
-- select all, copy, cut, paste (even across tabs), undo
+- pick any group of pieces (shift or cmd-click, or drag a box on the empty patch) or select all, then move, copy, cut, or delete them together; paste works even across tabs, and undo
 - autosaves in your browser (IndexedDB), cmd/ctrl+s to save right away
 - export as png, pdf, or a self-contained html file, or share a link
 
