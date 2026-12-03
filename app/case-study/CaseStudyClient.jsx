@@ -1088,6 +1088,16 @@ export default function CaseStudyClient() {
                 falling back to a link card. Pasting the whole list at once now
                 works too: all 32 landed as images.
               </p>
+              <div className={styles.shotFrame}>
+                <div className={styles.shotLabel}>
+                  <Image
+                    src="/screenshots/06-paste-many-links.gif"
+                    alt="screenshot: a list of image links pasted at once, each landing on the patch as its own image"
+                    width={900}
+                    height={621}
+                  />
+                </div>
+              </div>
             </div>
           </motion.div>
         </motion.section>

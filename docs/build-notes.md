@@ -28,6 +28,17 @@ extra config.
 
 ## changes, fixes, and known limits
 
+- **rotate right on the canvas, like figma.** Rotation used to live only in the style panel's knob.
+  Now hovering just outside any corner of a selected piece shows a curved-arrow cursor; drag to spin
+  the piece around its center, with a small degree readout above it while you turn. Hold shift to snap
+  to 15° steps. The four grab zones sit inside the piece's own rotated box, so they follow it around
+  as it turns, and the angle is measured from the piece's real center (a rotated box's bounding rect
+  still shares its center), so it never drifts. Same -180° to 180° range as the knob, so the two stay
+  in sync. One limit: blob and flower color blocks are clipped to their shape, which hides the corner
+  zones (and the resize handle), so those still rotate from the knob.
+
+![pasting a list of image links at once](../public/screenshots/06-paste-many-links.gif)
+
 - **the page-level help text kept overlapping the board, no matter which corner it floated in.** First
   attempt moved it from bottom-left (where it collided with the board's own HUD readout) to top-left —
   but the board can extend nearly to the top of the page too, so the light-colored help text (styled

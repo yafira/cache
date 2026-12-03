@@ -19,12 +19,13 @@ A moodboard tool where you paste, drag, and style inspiration like you actually 
 ![empty patch, mid-paste](public/screenshots/01-paste.png)
 ![link and file cards](public/screenshots/02-link-file-cards.gif)
 ![full patch at real size](public/screenshots/03-full-patch.png)
+![pasting a list of image links at once](public/screenshots/06-paste-many-links.gif)
 
 ## what it does
 
 - paste anything: images, image links, links (unfurled into cards), text, or a list of urls at once
 - drop or upload images and files (pdfs and docs become openable file cards)
-- drag, resize, rotate (a real rotary knob), and style each piece: fill, font, corner radius, opacity, layer order
+- drag, resize, rotate (grab just outside a corner like figma, or use the rotary knob), and style each piece: fill, font, corner radius, opacity, layer order
 - color blocks in three shapes: rect, blob, flower
 - six preset fonts plus your own uploaded font
 - background removal on images, right in the browser
