@@ -556,6 +556,13 @@ export default function CacheBoard() {
   const [elements, setElements] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [allSelected, setAllSelected] = useState(false);
+  // a hand-picked group (shift/cmd-click or drag a box), separate from select-all
+  const [multiIds, setMultiIds] = useState([]);
+  const [marquee, setMarquee] = useState(null); // { x, y, w, h } in board px while dragging a box
+  const groupIds = allSelected ? elements.map((e) => e.id) : multiIds;
+  const groupActive = allSelected || multiIds.length > 1;
+  const groupEls = () =>
+    allSelected ? elements : elements.filter((e) => multiIds.includes(e.id));
   const [canvasBg, setCanvasBg] = useState(BONE);
   const [canvasPattern, setCanvasPattern] = useState("none");
   const [canvasImage, setCanvasImage] = useState(null);
@@ -1278,19 +1285,23 @@ export default function CacheBoard() {
   };
 
   const cutAllSelected = () => {
-    if (!elements.length) return;
-    writeToClipboard(elements.map((el) => ({ ...el })));
+    const group = groupEls();
+    if (!group.length) return;
+    const ids = new Set(group.map((el) => el.id));
+    writeToClipboard(group.map((el) => ({ ...el })));
     setElements((prev) => {
       pushHistory(prev);
-      return [];
+      return prev.filter((el) => !ids.has(el.id));
     });
     setAllSelected(false);
+    setMultiIds([]);
   };
 
   const copyAllSelected = () => {
-    if (!elements.length) return;
-    writeToClipboard(elements.map((el) => ({ ...el })));
-    setClipboardStatus(`${elements.length} copied`);
+    const group = groupEls();
+    if (!group.length) return;
+    writeToClipboard(group.map((el) => ({ ...el })));
+    setClipboardStatus(`${group.length} copied`);
     setTimeout(() => setClipboardStatus(""), 1200);
   };
 
@@ -1357,18 +1368,46 @@ export default function CacheBoard() {
   // itself instead of drifting.
   const onPointerDownElement = (e, el) => {
     e.stopPropagation();
+
+    // shift or cmd/ctrl-click adds or removes a piece from the picked group
+    if (e.shiftKey || e.metaKey || e.ctrlKey) {
+      const base = allSelected
+        ? elements.map((it) => it.id)
+        : multiIds.length
+          ? multiIds
+          : selectedId
+            ? [selectedId]
+            : [];
+      const next = base.includes(el.id)
+        ? base.filter((id) => id !== el.id)
+        : [...base, el.id];
+      setAllSelected(false);
+      if (next.length > 1) {
+        setMultiIds(next);
+        setSelectedId(null);
+      } else {
+        setMultiIds([]);
+        setSelectedId(next[0] ?? null);
+      }
+      return;
+    }
+
     pushHistory(elements);
 
-    if (allSelected) {
+    if (groupActive && groupIds.includes(el.id)) {
+      const ids = new Set(groupIds);
       dragRef.current = {
         group: true,
         startX: e.clientX,
         startY: e.clientY,
-        origPositions: elements.map((it) => ({ id: it.id, x: it.x, y: it.y })),
+        origPositions: elements
+          .filter((it) => ids.has(it.id))
+          .map((it) => ({ id: it.id, x: it.x, y: it.y })),
       };
     } else {
       setSelectedId(el.id);
       setAllSelected(false);
+    setMultiIds([]);
       dragRef.current = {
         id: el.id,
         startX: e.clientX,
@@ -1402,6 +1441,80 @@ export default function CacheBoard() {
     dragRef.current = null;
     window.removeEventListener("pointermove", onPointerMoveDrag);
     window.removeEventListener("pointerup", onPointerUpDrag);
+  };
+
+  // drag a box on the empty patch to pick every piece it touches (mouse only,
+  // so touch still pans). shift keeps what was already picked
+  const marqueeRef = useRef(null);
+  const onPointerDownBoard = (e) => {
+    setContextMenu(null);
+    if (e.pointerType !== "mouse" || e.button !== 0) {
+      setSelectedId(null);
+      setAllSelected(false);
+      setMultiIds([]);
+      return;
+    }
+    const rect = boardRef.current.getBoundingClientRect();
+    const keep = e.shiftKey
+      ? allSelected
+        ? elements.map((it) => it.id)
+        : multiIds.length
+          ? multiIds
+          : selectedId
+            ? [selectedId]
+            : []
+      : [];
+    marqueeRef.current = {
+      rect,
+      x0: (e.clientX - rect.left) / scale,
+      y0: (e.clientY - rect.top) / scale,
+      keep,
+    };
+    if (!e.shiftKey) {
+      setSelectedId(null);
+      setAllSelected(false);
+      setMultiIds([]);
+    }
+    window.addEventListener("pointermove", onPointerMoveMarquee);
+    window.addEventListener("pointerup", onPointerUpMarquee);
+  };
+  const onPointerMoveMarquee = (e) => {
+    const m = marqueeRef.current;
+    if (!m) return;
+    const x1 = (e.clientX - m.rect.left) / scale;
+    const y1 = (e.clientY - m.rect.top) / scale;
+    const box = {
+      x: Math.min(m.x0, x1),
+      y: Math.min(m.y0, y1),
+      w: Math.abs(x1 - m.x0),
+      h: Math.abs(y1 - m.y0),
+    };
+    m.box = box;
+    if (box.w > 3 || box.h > 3) setMarquee(box);
+  };
+  const onPointerUpMarquee = () => {
+    const m = marqueeRef.current;
+    marqueeRef.current = null;
+    window.removeEventListener("pointermove", onPointerMoveMarquee);
+    window.removeEventListener("pointerup", onPointerUpMarquee);
+    setMarquee(null);
+    if (!m?.box || (m.box.w <= 3 && m.box.h <= 3)) return;
+    const b = m.box;
+    const hits = elements
+      .filter(
+        (el) =>
+          el.x < b.x + b.w && el.x + el.w > b.x && el.y < b.y + b.h && el.y + el.h > b.y,
+      )
+      .map((el) => el.id);
+    const next = [...new Set([...m.keep, ...hits])];
+    setAllSelected(false);
+    if (next.length > 1) {
+      setMultiIds(next);
+      setSelectedId(null);
+    } else {
+      setMultiIds([]);
+      setSelectedId(next[0] ?? null);
+    }
   };
 
   const onPointerDownResize = (e, el) => {
@@ -1948,6 +2061,7 @@ ${customFontFaces}
     );
     setSelectedId(null);
     setAllSelected(false);
+    setMultiIds([]);
   };
 
   // close the download-options popover when clicking outside it
@@ -1997,23 +2111,27 @@ ${customFontFaces}
         e.preventDefault();
         if (elements.length > 0) {
           setAllSelected(true);
+          setMultiIds([]);
           setSelectedId(null);
         }
         return;
       }
 
-      if (e.key === "Escape" && allSelected) {
+      if (e.key === "Escape" && groupActive) {
         setAllSelected(false);
+    setMultiIds([]);
         return;
       }
 
-      if ((e.key === "Delete" || e.key === "Backspace") && allSelected) {
+      if ((e.key === "Delete" || e.key === "Backspace") && groupActive) {
         e.preventDefault();
+        const ids = new Set(groupIds);
         setElements((prev) => {
           pushHistory(prev);
-          return [];
+          return prev.filter((el) => !ids.has(el.id));
         });
         setAllSelected(false);
+    setMultiIds([]);
         return;
       }
 
@@ -2024,7 +2142,7 @@ ${customFontFaces}
       }
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "x") {
-        if (allSelected) {
+        if (groupActive) {
           e.preventDefault();
           cutAllSelected();
         } else if (selectedId) {
@@ -2035,7 +2153,7 @@ ${customFontFaces}
       }
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "c") {
-        if (allSelected) {
+        if (groupActive) {
           e.preventDefault();
           copyAllSelected();
         } else if (selectedId) {
@@ -2058,7 +2176,7 @@ ${customFontFaces}
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedId, allSelected, elements]);
+  }, [selectedId, allSelected, multiIds, elements]);
 
   // viewfinder-bracket selection indicator and style panel now live outside
   // this component (see below) so their identity is stable across renders —
@@ -2452,10 +2570,7 @@ ${customFontFaces}
           >
             <div
               ref={boardRef}
-              onPointerDown={() => {
-                setSelectedId(null);
-                setAllSelected(false);
-              }}
+              onPointerDown={onPointerDownBoard}
               onContextMenu={(e) => {
                 e.preventDefault();
                 const rect = boardRef.current.getBoundingClientRect();
@@ -2593,17 +2708,34 @@ ${customFontFaces}
                   left: 16,
                   fontSize: 10,
                   color: INK,
-                  opacity: allSelected ? 0.6 : 0.35,
+                  opacity: groupActive ? 0.6 : 0.35,
                   letterSpacing: "0.08em",
                   pointerEvents: "none",
                   userSelect: "none",
                   fontFamily: "var(--font-mono)",
                 }}
               >
-                {allSelected
-                  ? `${elements.length} SELECTED — ⌘C COPY, ⌘X CUT, DELETE TO CLEAR, ESC TO CANCEL`
+                {groupActive
+                  ? `${groupIds.length} SELECTED — ⌘C COPY, ⌘X CUT, DELETE TO CLEAR, ESC TO CANCEL`
                   : `${BOARD_W}×${BOARD_H} / ${String(elements.length).padStart(3, "0")} ITEMS`}
               </div>
+
+              {marquee && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: marquee.x,
+                    top: marquee.y,
+                    width: marquee.w,
+                    height: marquee.h,
+                    border: `1px dashed ${INK}`,
+                    background: "rgba(201, 188, 224, 0.18)",
+                    zIndex: 100000,
+                    pointerEvents: "none",
+                  }}
+                />
+              )}
 
               {elements
                 .slice()
@@ -2617,6 +2749,7 @@ ${customFontFaces}
                       e.stopPropagation();
                       setSelectedId(el.id);
                       setAllSelected(false);
+    setMultiIds([]);
                       setContextMenu({
                         x: e.clientX,
                         y: e.clientY,
@@ -2771,7 +2904,9 @@ ${customFontFaces}
                         <ExternalLink size={13} />
                       </button>
                     )}
-                    {(selectedId === el.id || allSelected) && (
+                    {(selectedId === el.id ||
+                      allSelected ||
+                      multiIds.includes(el.id)) && (
                       <CornerBrackets el={el} />
                     )}
                     {selectedId === el.id && (
