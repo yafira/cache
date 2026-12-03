@@ -465,7 +465,9 @@ export default function CaseStudyClient() {
                 </div>
                 <p className={styles.prose}>
                   Paste a raw URL and it unfurls into a real card (title,
-                  preview image, domain) via a small server route. Drop a PDF
+                  preview image, domain) via a small server route. Paste a
+                  link to an image and it lands as the image itself, and a
+                  whole list of links lands as one piece each. Drop a PDF
                   and it becomes an openable file card — both get an explicit
                   "open" button so opening them never fights with dragging them.
                 </p>
@@ -890,12 +892,12 @@ export default function CaseStudyClient() {
             className={styles.sectionNumber}
             style={{ background: "#f0bfd0" }}
           >
-            07 — Four bugs worth naming
+            07 — Five bugs worth naming
           </div>
           <h2 className={styles.sectionTitle}>What actually broke, and why</h2>
           <p className={styles.prose}>
             A case study that only shows the final state skips the part that's
-            actually evidence of how someone builds. Four real ones, in the
+            actually evidence of how someone builds. Five real ones, in the
             order they surfaced — including one that took three wrong guesses
             before the actual fix.
           </p>
@@ -1044,6 +1046,50 @@ export default function CaseStudyClient() {
               </p>
             </div>
           </motion.div>
+
+          <motion.div whileHover={{ y: -3 }} className={styles.bugCard}>
+            <div className={styles.bugHeader}>
+              <span className={styles.bugTitle}>
+                Pasted image links came in blank
+              </span>
+              <span className={styles.bugTag} style={{ background: "#c9bce0" }}>
+                Paste / CORS
+              </span>
+            </div>
+            <div className={styles.bugBody}>
+              <div className={styles.bugSymptom}>
+                "None of these are showing" — 32 image links pasted for a
+                moodboard, 32 empty cards.
+              </div>
+              <p className={styles.prose}>
+                Every pasted URL went down the link path: a placeholder card,
+                then <code>/api/unfurl</code> fetched the page and looked for{" "}
+                <code>og:image</code>. A link straight to a <code>.jpg</code>{" "}
+                isn't a page. There's no HTML and no meta tags, so the preview
+                never arrived and the card stayed blank. The links were fine;
+                the paste handler just didn't know a picture when it saw one.
+              </p>
+              <div className={styles.codeBlock}>
+                <span className={styles.del}>
+                  if (URL_PATTERN.test(trimmed)) addLink(trimmed);
+                </span>
+                {"\n"}
+                <span className={styles.add}>
+                  lines.forEach(addUrl); // image links become images
+                </span>
+              </div>
+              <p className={styles.prose}>
+                Now the paste handler checks the path first. Image links go
+                through a second small route, <code>/api/image</code>, that
+                fetches the bytes server-side and hands them to the same path a
+                dropped image takes, so they save, export, and share like any
+                other image. Flickr turned the server away but let the browser
+                in, so a failed server fetch retries from the browser before
+                falling back to a link card. Pasting the whole list at once now
+                works too: all 32 landed as images.
+              </p>
+            </div>
+          </motion.div>
         </motion.section>
 
         <motion.section
@@ -1087,10 +1133,12 @@ export default function CaseStudyClient() {
             <div className={styles.stackRow}>
               <div className={styles.stackKey}>Links</div>
               <div className={styles.stackVal}>
-                One small server route (<code>/api/unfurl</code>) fetches
-                og:title/og:image server-side — the one place this "no backend"
-                app actually needs a sliver of one, since a browser can't fetch
-                an arbitrary third-party page directly.
+                Two small server routes: <code>/api/unfurl</code> fetches
+                og:title/og:image for link cards, and <code>/api/image</code>{" "}
+                fetches pasted image links so they land as real images. They're
+                the one place this "no backend" app actually needs a sliver of
+                one, since a browser can't fetch most third-party pages or
+                images directly.
               </div>
             </div>
             <div className={styles.stackRow}>

@@ -8,7 +8,7 @@ the short version lives in the [readme](../README.md).
 `/case-study` is a full write-up of the build — the problem framing, the competitive landscape, the
 naming decisions (patches/stashes/cached, plus the actual computer-science meaning of "cache"), the
 visual direction's actual evolution (including the two passes that got rejected before the current
-one), and three real bugs with root causes.
+one), and five real bugs with root causes.
 Reuses the exact same design tokens and signature motifs (the corner tag, the bracket selection marks)
 as the tool itself, so the write-up and the product read as one coherent thing rather than a separate
 marketing page bolted on afterward. Two spots are marked as screenshot placeholders — drop in real
