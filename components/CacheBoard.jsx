@@ -19,6 +19,7 @@ import {
   GripVertical,
   Minus,
   HelpCircle,
+  LayoutGrid,
 } from "lucide-react";
 import styles from "./CacheBoard.module.css";
 import ColorPicker from "./ColorPicker";
@@ -341,6 +342,206 @@ async function decompressFromBase64Url(str) {
   return JSON.parse(text);
 }
 
+// arrange: plain layout math for tidying a whole patch at once, no ai.
+// every layout returns { id, x, y, w, h, rotation } for each piece and keeps
+// each piece's own aspect ratio
+const ARRANGE_PAD = 40;
+const ARRANGE_GAP = 16;
+const ARRANGE_LAYOUTS = [
+  { id: "grid", label: "grid" },
+  { id: "masonry", label: "masonry" },
+  { id: "scatter", label: "scatter" },
+  { id: "color", label: "by color" },
+];
+
+// even cells, picking the column count that gives the biggest cells
+function layoutGrid(items) {
+  const W = BOARD_W - ARRANGE_PAD * 2;
+  const H = BOARD_H - ARRANGE_PAD * 2;
+  const n = items.length;
+  let best = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const cellW = (W - ARRANGE_GAP * (cols - 1)) / cols;
+    const cellH = (H - ARRANGE_GAP * (rows - 1)) / rows;
+    const size = Math.min(cellW, cellH);
+    if (!best || size > best.size) best = { cols, rows, cellW, cellH, size };
+  }
+  const { cols, rows, cellW, cellH } = best;
+  // center the whole grid on the patch
+  const usedW = cols * cellW + (cols - 1) * ARRANGE_GAP;
+  const usedH = rows * cellH + (rows - 1) * ARRANGE_GAP;
+  const ox = (BOARD_W - usedW) / 2;
+  const oy = (BOARD_H - usedH) / 2;
+  return items.map((el, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    // fit the cell, but don't blow small pieces up past 1.5x
+    const k = Math.min(cellW / el.w, cellH / el.h, 1.5);
+    const w = el.w * k;
+    const h = el.h * k;
+    return {
+      id: el.id,
+      x: ox + col * (cellW + ARRANGE_GAP) + (cellW - w) / 2,
+      y: oy + row * (cellH + ARRANGE_GAP) + (cellH - h) / 2,
+      w,
+      h,
+      rotation: 0,
+    };
+  });
+}
+
+// pinterest-style columns: every piece gets the column width, and each one
+// drops into whichever column is shortest
+function layoutMasonry(items) {
+  const W = BOARD_W - ARRANGE_PAD * 2;
+  const H = BOARD_H - ARRANGE_PAD * 2;
+  const place = (cols) => {
+    // columns cap at 320px so a few pieces don't balloon across the patch
+    const colW = Math.min(320, (W - ARRANGE_GAP * (cols - 1)) / cols);
+    const heights = new Array(cols).fill(0);
+    const out = items.map((el) => {
+      const h = (el.h / el.w) * colW;
+      const c = heights.indexOf(Math.min(...heights));
+      const pos = { id: el.id, col: c, y: heights[c], w: colW, h };
+      heights[c] += h + ARRANGE_GAP;
+      return pos;
+    });
+    return { cols, colW, out, tallest: Math.max(...heights) - ARRANGE_GAP };
+  };
+  // start around 280px columns, then add columns until it fits the height
+  const start = Math.min(
+    items.length,
+    Math.max(1, Math.floor((W + ARRANGE_GAP) / (280 + ARRANGE_GAP))),
+  );
+  let fit = null;
+  for (let cols = start; cols <= Math.max(start, items.length); cols++) {
+    fit = place(cols);
+    if (fit.tallest <= H) break;
+  }
+  // if even one column per piece is too tall, shrink everything to fit
+  const k = fit.tallest > H ? H / fit.tallest : 1;
+  const colW = fit.colW * k;
+  const usedW = fit.cols * colW + (fit.cols - 1) * ARRANGE_GAP;
+  const ox = (BOARD_W - usedW) / 2;
+  const oy = (BOARD_H - fit.tallest * k) / 2;
+  return fit.out.map((p) => ({
+    id: p.id,
+    x: ox + p.col * (colW + ARRANGE_GAP),
+    y: oy + p.y * k,
+    w: p.w * k,
+    h: p.h * k,
+    rotation: 0,
+  }));
+}
+
+// loose, like photos tossed on a table: each piece tries a handful of spots
+// and keeps the one that overlaps the others least, with a small tilt
+function layoutScatter(items) {
+  const W = BOARD_W - ARRANGE_PAD * 2;
+  const H = BOARD_H - ARRANGE_PAD * 2;
+  const area = items.reduce((sum, el) => sum + el.w * el.h, 0);
+  // shrink so the pieces cover about half the patch
+  const k = Math.min(1, Math.sqrt((0.5 * W * H) / area));
+  const placed = [];
+  const overlap = (a, b) =>
+    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return items.map((el) => {
+    const w = el.w * k;
+    const h = el.h * k;
+    let best = null;
+    for (let t = 0; t < 40; t++) {
+      const c = {
+        x: ARRANGE_PAD + Math.random() * Math.max(0, W - w),
+        y: ARRANGE_PAD + Math.random() * Math.max(0, H - h),
+        w,
+        h,
+      };
+      const score = placed.reduce((sum, p) => sum + overlap(c, p), 0);
+      if (!best || score < best.score) best = { ...c, score };
+      if (score === 0) break;
+    }
+    placed.push(best);
+    return {
+      id: el.id,
+      x: best.x,
+      y: best.y,
+      w,
+      h,
+      rotation: Math.round((Math.random() * 2 - 1) * 8),
+    };
+  });
+}
+
+// the average color of a piece: images are shrunk to 16x16 and averaged,
+// color blocks and text cards use their fill
+async function averageColor(el) {
+  const hexToRgb = (hex) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  if (el.type === "image" && el.src) {
+    const img = await loadImage(el.src);
+    if (!img) return null;
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 16;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 16, 16);
+    let data;
+    try {
+      data = ctx.getImageData(0, 0, 16, 16).data;
+    } catch {
+      return null;
+    }
+    let r = 0, g = 0, b = 0, count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 32) continue; // skip see-through pixels (cut-out backgrounds)
+      r += data[i];
+      g += data[i + 1];
+      b += data[i + 2];
+      count++;
+    }
+    return count ? [r / count, g / count, b / count] : null;
+  }
+  return hexToRgb(el.bg);
+}
+
+function rgbToHsl([r, g, b]) {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+
+// a gradient: colorful pieces by hue, then the near-greys light to dark,
+// then anything without a color (links, files) at the end
+async function sortByColor(items) {
+  const colors = await Promise.all(items.map(averageColor));
+  const keyed = items.map((el, i) => {
+    const rgb = colors[i];
+    if (!rgb) return { el, group: 2, key: 0 };
+    const [h, sat, l] = rgbToHsl(rgb);
+    if (sat < 0.12) return { el, group: 1, key: -l };
+    return { el, group: 0, key: h + l * 0.01 };
+  });
+  keyed.sort((a, b) => a.group - b.group || a.key - b.key);
+  return keyed.map((k) => k.el);
+}
+
 function loadImage(src, allowCrossOrigin) {
   return new Promise((resolve) => {
     const img = new window.Image();
@@ -374,6 +575,7 @@ export default function CacheBoard() {
   const linkButtonRef = useRef(null);
   const fileUploadInputRef = useRef(null);
   const [downloadPanelOpen, setDownloadPanelOpen] = useState(false);
+  const [arrangePanelOpen, setArrangePanelOpen] = useState(false);
   const [panelPos, setPanelPos] = useState({ x: 0, y: 0 });
   const [panelMinimized, setPanelMinimized] = useState(false);
   const panelDragRef = useRef(null);
@@ -383,6 +585,8 @@ export default function CacheBoard() {
   const [clipboardStatus, setClipboardStatus] = useState("");
   const downloadPanelRef = useRef(null);
   const downloadButtonRef = useRef(null);
+  const arrangePanelRef = useRef(null);
+  const arrangeButtonRef = useRef(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [isMobile, setIsMobile] = useState(false);
   const [scale, setScale] = useState(1);
@@ -1697,6 +1901,55 @@ ${customFontFaces}
     return () => window.removeEventListener("pointerdown", onClickOutside);
   }, [linkPanelOpen]);
 
+  // close the arrange popover when clicking outside it
+  useEffect(() => {
+    if (!arrangePanelOpen) return;
+    const onClickOutside = (e) => {
+      if (
+        arrangePanelRef.current?.contains(e.target) ||
+        arrangeButtonRef.current?.contains(e.target)
+      )
+        return;
+      setArrangePanelOpen(false);
+    };
+    window.addEventListener("pointerdown", onClickOutside);
+    return () => window.removeEventListener("pointerdown", onClickOutside);
+  }, [arrangePanelOpen]);
+
+  // tidy every piece on the patch into one layout, as a single undo step.
+  // by color sorts first, then lays the gradient out as a grid
+  const arrangePatch = async (layout) => {
+    if (elements.length < 2) return;
+    const snapshot = elements;
+    let items = [...elements].sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
+    if (layout === "color") items = await sortByColor(items);
+    const placed =
+      layout === "masonry"
+        ? layoutMasonry(items)
+        : layout === "scatter"
+          ? layoutScatter(items)
+          : layoutGrid(items);
+    const byId = new Map(placed.map((p) => [p.id, p]));
+    pushHistory(snapshot);
+    setElements((prev) =>
+      prev.map((el) => {
+        const p = byId.get(el.id);
+        if (!p) return el;
+        const { id, ...rest } = p;
+        return {
+          ...el,
+          x: Math.round(rest.x),
+          y: Math.round(rest.y),
+          w: Math.max(24, Math.round(rest.w)),
+          h: Math.max(24, Math.round(rest.h)),
+          rotation: rest.rotation,
+        };
+      }),
+    );
+    setSelectedId(null);
+    setAllSelected(false);
+  };
+
   // close the download-options popover when clicking outside it
   useEffect(() => {
     if (!downloadPanelOpen) return;
@@ -2068,6 +2321,40 @@ ${customFontFaces}
                   e.target.files?.[0] && handleBgImage(e.target.files[0])
                 }
               />
+            </div>
+          )}
+        </div>
+
+        <div style={{ position: "relative" }}>
+          <button
+            ref={arrangeButtonRef}
+            onClick={() => setArrangePanelOpen((v) => !v)}
+            className={styles.btn}
+            title="arrange the patch"
+          >
+            <LayoutGrid size={13} />{" "}
+            <span className={styles.hideOnMobile}>arrange</span>
+          </button>
+          {arrangePanelOpen && (
+            <div ref={arrangePanelRef} className={styles.bgPanel}>
+              <div className={styles.bgPanelLabel}>arrange the patch</div>
+              {ARRANGE_LAYOUTS.map((l, i) => (
+                <button
+                  key={l.id}
+                  disabled={elements.length < 2}
+                  onClick={() => {
+                    arrangePatch(l.id);
+                    setArrangePanelOpen(false);
+                  }}
+                  className={styles.smallBtn}
+                  style={{ width: "100%", ...(i === 0 ? { marginTop: 0 } : {}) }}
+                >
+                  {l.label}
+                </button>
+              ))}
+              {elements.length < 2 && (
+                <div className={styles.bgPanelLabel}>add a few pieces first</div>
+              )}
             </div>
           )}
         </div>

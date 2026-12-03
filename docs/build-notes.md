@@ -28,6 +28,22 @@ extra config.
 
 ## changes, fixes, and known limits
 
+- **arrange the patch in one click, no ai.** Pasting 32 links at once lands them in a pile, so the
+  toolbar's arrange button now tidies every piece on the patch into one of four layouts, as a single
+  undo step. Everything keeps its own aspect ratio and stays inside the patch with a 40px margin.
+  - **grid**: even cells, trying every column count and keeping the one with the biggest cells. Pieces
+    fit inside their cell and never grow past 1.5x, so a small piece doesn't get blown up.
+  - **masonry**: pinterest-style columns. Every piece takes the column width and drops into the
+    shortest column. Starts around 280px columns (capped at 320px, so a few pieces don't balloon) and
+    adds columns until it fits the patch height.
+  - **scatter**: like photos tossed on a table. Everything shrinks to cover about half the patch, then
+    each piece tries up to 40 random spots and keeps the one that overlaps the others least, with a
+    tilt of up to 8° either way. Different every click.
+  - **by color**: each image is drawn onto a tiny 16x16 canvas and its pixels averaged (skipping
+    see-through ones, so cut-out backgrounds don't count), color blocks and text cards use their fill.
+    Colorful pieces sort by hue, near-greys follow from light to dark, and anything without a color
+    (links, files) goes last, then it's laid out as a grid, so it reads as a gradient.
+
 - **rotate right on the canvas, like figma.** Rotation used to live only in the style panel's knob.
   Now hovering just outside any corner of a selected piece shows a curved-arrow cursor; drag to spin
   the piece around its center, with a small degree readout above it while you turn. Hold shift to snap

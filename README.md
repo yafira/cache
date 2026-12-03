@@ -30,6 +30,7 @@ A moodboard tool where you paste, drag, and style inspiration like you actually 
 - six preset fonts plus your own uploaded font
 - background removal on images, right in the browser
 - canvas background as a color, pattern, or image
+- arrange the whole patch in one click: grid, masonry, scatter, or by color (plain layout math, no ai)
 - select all, copy, cut, paste (even across tabs), undo
 - autosaves in your browser (IndexedDB), cmd/ctrl+s to save right away
 - export as png, pdf, or a self-contained html file, or share a link
