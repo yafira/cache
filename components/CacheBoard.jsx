@@ -45,6 +45,10 @@ const GRAPHITE = "#1c1b19";
 const LAVENDER = "#c9bce0";
 const BUTTER = "#f5e6a8";
 const PINK = "#f0bfd0";
+// curved-arrow cursor for the rotate zones just outside a selected piece's corners
+const ROTATE_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M5 14a7 7 0 1 0 2-7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M5 14a7 7 0 1 0 2-7" fill="none" stroke="#0d0d0c" stroke-width="2" stroke-linecap="round"/><path d="M3 4l4 3-4 3z" fill="#0d0d0c" stroke="#fff" stroke-width="1"/></svg>',
+)}") 12 12, alias`;
 
 const SWATCHES = [
   { name: "bone", hex: BONE },
@@ -387,6 +391,8 @@ export default function CacheBoard() {
   const boardWrapRef = useRef(null);
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
+  const rotateRef = useRef(null);
+  const [rotatingId, setRotatingId] = useState(null);
   const fileInputRef = useRef(null);
   const bgImageInputRef = useRef(null);
   const bgPanelRef = useRef(null);
@@ -1221,6 +1227,45 @@ export default function CacheBoard() {
     resizeRef.current = null;
     window.removeEventListener("pointermove", onPointerMoveResize);
     window.removeEventListener("pointerup", onPointerUpResize);
+  };
+
+  // rotate on the canvas, like figma: grab just outside any corner and turn.
+  // spins around the piece's center, shift snaps to 15°
+  const onPointerDownRotate = (e, el) => {
+    e.stopPropagation();
+    e.preventDefault();
+    pushHistory(elements);
+    // a rotated box's bounding rect still shares its center with the box
+    const box = e.currentTarget.parentElement.getBoundingClientRect();
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    rotateRef.current = {
+      id: el.id,
+      cx,
+      cy,
+      startAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
+      origRotation: el.rotation || 0,
+    };
+    setRotatingId(el.id);
+    window.addEventListener("pointermove", onPointerMoveRotate);
+    window.addEventListener("pointerup", onPointerUpRotate);
+  };
+  const onPointerMoveRotate = (e) => {
+    const r = rotateRef.current;
+    if (!r) return;
+    const angle = Math.atan2(e.clientY - r.cy, e.clientX - r.cx);
+    let deg = r.origRotation + ((angle - r.startAngle) * 180) / Math.PI;
+    if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+    deg = Math.round(deg);
+    // keep it in the knob's -180..180 range
+    deg = ((((deg + 180) % 360) + 360) % 360) - 180;
+    updateElement(r.id, { rotation: deg });
+  };
+  const onPointerUpRotate = () => {
+    rotateRef.current = null;
+    setRotatingId(null);
+    window.removeEventListener("pointermove", onPointerMoveRotate);
+    window.removeEventListener("pointerup", onPointerUpRotate);
   };
 
   // dragging the style panel itself — separate from dragging pieces on the
@@ -2457,6 +2502,46 @@ ${customFontFaces}
                           touchAction: "none",
                         }}
                       />
+                    )}
+                    {selectedId === el.id &&
+                      [
+                        { left: -26, top: -26 },
+                        { right: -26, top: -26 },
+                        { left: -26, bottom: -26 },
+                        { right: -26, bottom: -26 },
+                      ].map((pos, i) => (
+                        <div
+                          key={i}
+                          aria-hidden="true"
+                          onPointerDown={(e) => onPointerDownRotate(e, el)}
+                          style={{
+                            position: "absolute",
+                            ...pos,
+                            width: 22,
+                            height: 22,
+                            cursor: ROTATE_CURSOR,
+                            touchAction: "none",
+                          }}
+                        />
+                      ))}
+                    {rotatingId === el.id && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          left: "50%",
+                          top: -34,
+                          transform: `translateX(-50%) rotate(${-(el.rotation || 0)}deg)`,
+                          padding: "2px 6px",
+                          background: INK,
+                          color: "#fff",
+                          fontFamily: "var(--font-mono), monospace",
+                          fontSize: 11,
+                          whiteSpace: "nowrap",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        {el.rotation || 0}°
+                      </div>
                     )}
                   </div>
                 ))}
