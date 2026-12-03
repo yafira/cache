@@ -2196,7 +2196,7 @@ ${customFontFaces}
       <div className={styles.toolbar}>
         <span className={`fg-brand ${styles.brand}`}>CACHE</span>
 
-        <div style={{ position: "relative" }}>
+        <div className={styles.popWrap}>
           <button
             ref={helpButtonRef}
             onClick={() => setHelpPanelOpen((v) => !v)}
@@ -2270,7 +2270,7 @@ ${customFontFaces}
           onChange={(e) => e.target.files && handleFiles(e.target.files)}
         />
 
-        <div style={{ position: "relative" }}>
+        <div className={styles.popWrap}>
           <button
             ref={linkButtonRef}
             onClick={() => setLinkPanelOpen((v) => !v)}
@@ -2341,7 +2341,7 @@ ${customFontFaces}
           }}
         />
 
-        <div style={{ position: "relative" }}>
+        <div className={styles.popWrap}>
           <button
             ref={bgButtonRef}
             onClick={() => setBgPanelOpen((v) => !v)}
@@ -2443,7 +2443,7 @@ ${customFontFaces}
           )}
         </div>
 
-        <div style={{ position: "relative" }}>
+        <div className={styles.popWrap}>
           <button
             ref={arrangeButtonRef}
             onClick={() => setArrangePanelOpen((v) => !v)}
@@ -2501,7 +2501,7 @@ ${customFontFaces}
             <Link2 size={13} />{" "}
             <span className={styles.hideBelowMd}>share</span>
           </button>
-          <div style={{ position: "relative" }}>
+          <div className={styles.popWrap}>
             <button
               ref={downloadButtonRef}
               onClick={() => setDownloadPanelOpen((v) => !v)}

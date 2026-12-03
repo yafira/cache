@@ -80,6 +80,10 @@
   transform: scale(0.9);
 }
 
+.popWrap {
+  position: relative;
+}
+
 .toolbarEnd {
   margin-left: auto;
   display: flex;
@@ -605,11 +609,17 @@
     padding: 14px;
   }
 
+  /* on phones every toolbar popover hangs off the toolbar itself, full width,
+     so a button near either edge can't push its menu off the screen */
+  .popWrap {
+    position: static;
+  }
   .bgPanel {
     position: absolute;
-    right: 8px;
-    left: auto;
-    width: min(280px, calc(100vw - 24px));
+    top: 100%;
+    right: 12px;
+    left: 12px;
+    width: auto;
     box-sizing: border-box;
   }
 
