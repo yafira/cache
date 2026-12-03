@@ -38,6 +38,7 @@ then open http://localhost:3000
 - `app/case-study/` — the full write-up of the build (problem, positioning, naming, the cache/CS
   concept, visual direction, real bugs)
 - `app/api/unfurl/route.js` — server-side link unfurling (og:title/og:image extraction)
+- `app/api/image/route.js` — server-side image fetch, so pasted image links land as real images
 - `components/CacheBoard.jsx` — the whole tool: paste-to-add, drag, resize, per-piece styling (fill,
   font, corner radius, rotation, opacity, layer order), canvas background (color/pattern/image), PNG/
   PDF/HTML export, and a shareable link
@@ -311,6 +312,22 @@ instructive as the fix:
   document icon. No backend involved; everything (images, files, link previews) is inlined as data
   URLs in the one HTML file, so it's fully portable but can get large fast with big attachments —
   same size caveat as the share link, just landing in a downloaded file instead of a URL.
+
+- **pasted image links now land as real images, not empty link cards.** Pasting a direct link to an
+  image file (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`, `.svg`) used to go down the link path: a
+  placeholder card, then `/api/unfurl` fetched the url looking for `og:image` — but an image file has
+  no HTML and no meta tags, so the card just stayed blank. Now the paste handler checks the url's path
+  first: image links go through a new `app/api/image/route.js`, which fetches the bytes server-side
+  (most image hosts don't allow cross-origin fetches from the browser), checks the response really is
+  `image/*`, caps it at 15MB, and hands the blob to the same `handleFiles` path a pasted or dropped
+  image uses — so it's stored as a data URL like any other image and exports, saves, and shares the
+  same way. Some hosts (flickr) turn away the server's request but allow the browser's, so a failed
+  server fetch retries straight from the browser before giving up; if both fail it falls back to a
+  regular link card, so a paste never silently disappears.
+- **pasting a list of urls adds every one.** A paste that's all urls separated by spaces or new lines
+  (e.g. a column copied from a doc) becomes one piece per url — images as images, everything else as
+  link cards — instead of a single text card holding the whole list. Tested with 32 image links from
+  wikimedia, flickr, and a handful of artist sites in one paste: all 32 landed as images.
 
 - **links now unfurl into real cards.** Paste a URL (or use the link button) and it lands
   immediately as a placeholder card, then `app/api/unfurl/route.js` — a small server-side route —
